@@ -2,9 +2,9 @@
 
 一组扫频数据中夹着 6 个跳点，直接拟合会怎样？在下面的仿真案例里，带通滤波器的拟合优度 R² 只有 0.1187。CurveNet1D 找出全部 6 个跳点，排除这些点后重新拟合，R² 提高到 0.9919。
 
-![带通滤波器扫频曲线、异常点和拟合残差](bandpass.png)
+![带通滤波器扫频曲线、异常点和拟合残差](outputs/figures/fig6_demo_bandpass_resonance.png)
 
-[阅读项目报告（PDF，8 页）](Report.pdf) · [查看 36 条测试明细](benchmark_36_results.csv) · [查看评测汇总](benchmark_36_summary.json)
+[阅读项目报告（PDF，8 页）](Report.pdf) · [查看 36 条测试明细](outputs/benchmark_36_results.csv) · [查看评测汇总](outputs/benchmark_36_summary.json)
 
 ## 从实验数据到拟合结果
 
@@ -14,6 +14,31 @@
 4. 导出 PNG 图表和 Markdown 结论草稿。默认在本地生成草稿，无需 API 密钥。
 
 支持线性、指数瞬态、欠阻尼振荡、周期正弦、谐振峰和 S 型饱和六类曲线。
+
+## 本地运行
+
+仓库包含训练好的权重。建议使用 Python 3.11，在项目根目录运行以下命令。首次安装依赖需要联网。
+
+```bash
+python -m venv .venv
+```
+
+Windows PowerShell 执行 `.\.venv\Scripts\Activate.ps1`，macOS 或 Linux 执行 `source .venv/bin/activate`。随后运行
+
+```bash
+python -m pip install -r requirements.txt
+python -m uvicorn src.web_app:app --host 127.0.0.1 --port 7860
+```
+
+打开 <http://127.0.0.1:7860>，选择第 5 个示例「二阶有源带通滤波器扫频（含跳点）」，关闭再打开异常清洗，核对上面的两个 R² 数值。按 Ctrl+C 停止服务。在 Windows 上装好依赖后也可用 `.\run_demo.ps1` 启动。
+
+## 复现评测
+
+```bash
+python src/evaluate_benchmark.py
+```
+
+脚本重新生成 `data/benchmark_36` 下的 36 条仿真曲线和真值，并更新 `data/samples` 与 `outputs` 下的示例、图表和指标。请先备份自行修改过的结果。要重新训练，可在独立副本中执行 `python src/train.py`，该命令会更新模型权重。不同设备的耗时和训练结果可能有差异。
 
 ## 评测设计与结果
 
@@ -33,3 +58,7 @@
 ## AI 辅助与核验
 
 开发中使用 AI 辅助编写网络基础代码、评测脚本和文档初稿。核验工作包括检查插值后异常位置和标签是否对齐、用已知真值统计误检与漏检、对照原始波形和残差排查误判。报告第 5、6 节列出了具体分工、核验过程和局限。
+
+## 许可
+
+本项目的原创源码、CurveNet1D 模型权重、仿真样例和配套文档均按 [MIT 许可证](LICENSE) 发布。第三方依赖保留各自的许可证。
