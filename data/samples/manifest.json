@@ -1,0 +1,50 @@
+[
+  {
+    "id": "02_hall_sensor_spike",
+    "filename": "02_hall_sensor_spike.csv",
+    "title": "霍尔传感器线性标定（含接触尖峰）",
+    "curve_zh": "线性关系",
+    "x_label": "磁感应强度 B (mT)",
+    "y_label": "霍尔电压 Uh (mV)"
+  },
+  {
+    "id": "08_rc_charge_spike",
+    "filename": "08_rc_charge_spike.csv",
+    "title": "RC一阶电路零状态充电（含示波器毛刺）",
+    "curve_zh": "指数瞬态响应",
+    "x_label": "时间 t (ms)",
+    "y_label": "电容电压 Vc (V)"
+  },
+  {
+    "id": "14_rlc_ringing_spike",
+    "filename": "14_rlc_ringing_spike.csv",
+    "title": "高速PCB传输线振铃（含探头毛刺）",
+    "curve_zh": "欠阻尼振荡",
+    "x_label": "时间 t (μs)",
+    "y_label": "输出电压 Vout (V)"
+  },
+  {
+    "id": "20_lpf_output_spike",
+    "filename": "20_lpf_output_spike.csv",
+    "title": "有源低通滤波器输出波形（含毛刺）",
+    "curve_zh": "周期正弦信号",
+    "x_label": "时间 t (ms)",
+    "y_label": "滤波输出 Vout (V)"
+  },
+  {
+    "id": "26_bandpass_filter_spike",
+    "filename": "26_bandpass_filter_spike.csv",
+    "title": "二阶有源带通滤波器扫频（含跳点）",
+    "curve_zh": "谐振/单峰响应",
+    "x_label": "频率 f (kHz)",
+    "y_label": "增益 |H(f)| (V/V)"
+  },
+  {
+    "id": "32_photodiode_sat_spike",
+    "filename": "32_photodiode_sat_spike.csv",
+    "title": "光电二极管饱和响应（含单点毛刺）",
+    "curve_zh": "饱和/S型过渡",
+    "x_label": "光照度 E (klx)",
+    "y_label": "光电流 Ip (μA)"
+  }
+]
