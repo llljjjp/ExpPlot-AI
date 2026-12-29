@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpPlot-AI | 实验数据智能分析与自动出图助手</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --teal: #0f766e;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 280px);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 58%, #0f766e 100%);
+      color: #fff;
+      padding: 20px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16);
+    }
+    .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+    .header-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      backdrop-filter: blur(6px);
+    }
+    main {
+      max-width: 1440px;
+      margin: 22px auto 40px;
+      padding: 0 22px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-tag {
+      display: inline-block;
+      width: 4px;
+      height: 15px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .sample-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .sample-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .sample-btn:hover { border-color: #60a5fa; background: #eff6ff; transform: translateY(-1px); }
+    .sample-btn.active { border-color: var(--primary); background: #dbeafe; box-shadow: 0 0 0 2px rgba(29,78,216,0.14); }
+    .sample-title { font-size: 13px; font-weight: 600; color: #0f172a; }
+    .sample-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .drop-zone {
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      background: #f8fbff;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--primary); background: #eff6ff; }
+    .drop-zone p { font-size: 13px; color: #334155; }
+    .drop-zone small { font-size: 11.5px; color: #64748b; display: block; margin-top: 4px; }
+    .control-row { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 12.5px; font-weight: 600; color: #334155; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      font-family: inherit;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .toggle-row span { font-size: 12.5px; font-weight: 600; color: #1e293b; }
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-secondary {
+      padding: 7px 12px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .workspace { display: flex; flex-direction: column; gap: 18px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .k-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi .k-val { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 5px; }
+    .kpi .k-sub { font-size: 11.5px; color: #0f766e; margin-top: 4px; }
+    .kpi.warn .k-val { color: var(--danger); }
+
+    .plot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .plot-frame {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .plot-frame img { max-width: 100%; height: auto; border-radius: 6px; }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 18px;
+    }
+    @media (max-width: 1120px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .prob-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+    .prob-name { width: 92px; color: #334155; font-weight: 600; }
+    .prob-track { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .prob-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #0ea5e9); border-radius: 999px; }
+    .prob-pct { width: 48px; text-align: right; font-variant-numeric: tabular-nums; color: #475569; font-size: 12px; }
+
+    .conclusion-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-size: 13.3px;
+      line-height: 1.72;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+    .alert-review {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .status-toast {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>ExpPlot-AI · 实验数据智能分析与自动出图助手</h1>
+      <p>杭州电子科技大学 电子信息学院 · 基于自训练多任务小模型 CurveNet1D 的科研数据分析与结论生成系统</p>
+    </div>
+    <div class="header-badges" id="modelBadges">
+      <span class="badge">自训练模型：CurveNet1D (PyTorch)</span>
+      <span class="badge">本地离线秒级出图</span>
+    </div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <div class="card">
+        <h2><span class="section-tag"></span>1. 仿真示例（点击即出图）</h2>
+        <div class="sample-grid" id="sampleList">加载中...</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="section-tag"></span>2. 上传原始实验数据 (CSV / Excel)</h2>
+        <div class="drop-zone" id="dropZone">
+          <p id="fileLabel">点击选择或拖拽实验数据文件至此</p>
+          <small>支持 .csv / .tsv / .txt / .xlsx，自动识别中文表头</small>
+          <input type="file" id="fileInput" accept=".csv,.tsv,.txt,.xlsx,.xls" style="display:none" />
+        </div>
+        <div class="control-row">
+          <label for="titleInput">图表标题（留空则使用文件名）</label>
+          <input type="text" id="titleInput" placeholder="例如：RC一阶电路瞬态充电实验" />
+        </div>
+        <div class="control-row">
+          <label for="curveSelect">曲线物理模型选择</label>
+          <select id="curveSelect">
+            <option value="auto">🤖 CurveNet1D 自动识别（推荐）</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <span>启用模型异常/毛刺自动清洗对比</span>
+          <input type="checkbox" id="cleanToggle" checked style="width:18px;height:18px;accent-color:#1d4ed8;" />
+        </div>
+        <button class="btn-primary" id="runBtn">重新运行分析与自动出图</button>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k-label">CurveNet1D 识别规律</div>
+          <div class="k-val" id="kpiCurve">--</div>
+          <div class="k-sub" id="kpiConf">置信度：--</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">清洗后拟合优度 R²</div>
+          <div class="k-val" id="kpiR2">--</div>
+          <div class="k-sub" id="kpiR2Gain">清洗前：--</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">模型检出异常/毛刺点</div>
+          <div class="k-val" id="kpiAnom">--</div>
+          <div class="k-sub" id="kpiAnomRatio">占比：--</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">估计信噪比 & 残差检验</div>
+          <div class="k-val" id="kpiSnr">--</div>
+          <div class="k-sub" id="kpiDw">DW 统计量：--</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="plot-header">
+          <h2><span class="section-tag"></span>自动生成科研双联图表 <span class="status-toast" id="statusText"></span></h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-secondary" id="downloadPngBtn">下载高清 PNG 图表</button>
+            <button class="btn-secondary" id="downloadMdBtn">导出 Markdown 结论草稿</button>
+          </div>
+        </div>
+        <div class="plot-frame">
+          <img id="plotImg" alt="实验数据自动出图预览" style="display:none;" />
+          <span id="plotPlaceholder" style="color:#64748b;font-size:14px;">正在加载默认示例...</span>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="card">
+          <h2><span class="section-tag"></span>AI 实验分析与结论草稿</h2>
+          <div class="conclusion-box" id="conclusionBox">等待运行分析...</div>
+          <div class="alert-review" id="reviewBox" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="section-tag"></span>6 类物理规律概率分布</h2>
+          <div id="probBars"></div>
+          <h2 style="margin-top:16px;"><span class="section-tag"></span>提取的关键物理参数</h2>
+          <div id="paramTable" style="font-size:12.5px;line-height:1.8;color:#1e293b;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let state = { mode: "sample", sampleId: null, file: null, lastData: null };
+
+    async function init() {
+      const resp = await fetch("/api/meta");
+      const meta = await resp.json();
+
+      // Update header badges with real metrics
+      if (meta.model_info && meta.model_info.parameters) {
+        const mi = meta.model_info;
+        document.getElementById("modelBadges").innerHTML = `
+          <span class="badge">自训练 CurveNet1D · ${(mi.parameters/1000).toFixed(0)}K 参数 · ${mi.cpu_latency_ms}ms</span>
+          <span class="badge">36 条仿真基准准确率 ${(mi.bench36_acc*100).toFixed(1)}% · 异常F1 ${(mi.bench36_anom_f1*100).toFixed(1)}%</span>
+        `;
+      }
+
+      const sel = document.getElementById("curveSelect");
+      meta.curve_options.forEach(opt => {
+        const o = document.createElement("option");
+        o.value = opt.key;
+        o.textContent = `${opt.name_zh} (${opt.formula})`;
+        sel.appendChild(o);
+      });
+
+      const listEl = document.getElementById("sampleList");
+      listEl.innerHTML = "";
+      meta.samples.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "sample-btn" + (idx === 1 ? " active" : "");
+        btn.dataset.id = s.id;
+        btn.innerHTML = `<div class="sample-title">${s.title}</div><div class="sample-sub">参考类型：${s.curve_zh} · ${s.x_label} → ${s.y_label}</div>`;
+        btn.onclick = () => {
+          document.querySelectorAll(".sample-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.mode = "sample";
+          state.sampleId = s.id;
+          state.file = null;
+          document.getElementById("curveSelect").value = "auto";
+          runAnalysis();
+        };
+        listEl.appendChild(btn);
+      });
+
+      if (meta.samples.length > 0) {
+        state.sampleId = meta.samples[Math.min(1, meta.samples.length - 1)].id;
+        runAnalysis();
+      }
+    }
+
+    async function runAnalysis() {
+      const status = document.getElementById("statusText");
+      status.textContent = "⏳ 正在推理与拟合...";
+      const clean = document.getElementById("cleanToggle").checked;
+      const overrideCurve = document.getElementById("curveSelect").value;
+
+      try {
+        let resp;
+        if (state.mode === "upload" && state.file) {
+          const fd = new FormData();
+          fd.append("file", state.file);
+          fd.append("title", document.getElementById("titleInput").value);
+          fd.append("clean_anomalies", clean);
+          fd.append("override_curve", overrideCurve);
+          resp = await fetch("/api/analyze/upload", { method: "POST", body: fd });
+        } else {
+          const fd = new FormData();
+          fd.append("sample_id", state.sampleId);
+          fd.append("clean_anomalies", clean);
+          fd.append("override_curve", overrideCurve);
+          resp = await fetch("/api/analyze/sample", { method: "POST", body: fd });
+        }
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.detail || "分析失败");
+        }
+        const data = await resp.json();
+        state.lastData = data;
+        renderResult(data);
+        status.textContent = "✅ 分析完成";
+      } catch (e) {
+        status.textContent = "❌ " + e.message;
+      }
+    }
+
+    function renderResult(d) {
+      document.getElementById("kpiCurve").textContent = d.active_curve.curve_name_zh;
+      document.getElementById("kpiConf").textContent =
+        `模型置信度 ${(d.prediction.confidence * 100).toFixed(1)}%` + (d.active_curve.is_overridden ? "（人工切换）" : "");
+      document.getElementById("kpiR2").textContent = d.fit.r2.toFixed(4);
+      const gainStr = d.diagnostics.r2_gain >= 0 ? `+${d.diagnostics.r2_gain.toFixed(4)}` : d.diagnostics.r2_gain.toFixed(4);
+      document.getElementById("kpiR2Gain").textContent =
+        d.anomalies.clean_applied ? `清洗前 ${d.diagnostics.r2_raw.toFixed(4)} (${gainStr})` : `RMSE = ${d.fit.rmse.toPrecision(4)}`;
+      document.getElementById("kpiAnom").textContent = `${d.anomalies.count} 点`;
+      document.getElementById("kpiAnomRatio").textContent = `总点数 ${d.n_points}（占比 ${(d.anomalies.ratio * 100).toFixed(1)}%）`;
+      document.getElementById("kpiSnr").textContent = `${d.diagnostics.snr_db.toFixed(1)} dB`;
+      document.getElementById("kpiDw").textContent = `DW = ${d.diagnostics.durbin_watson.toFixed(2)}`;
+
+      const img = document.getElementById("plotImg");
+      img.src = "data:image/png;base64," + d.plot_png_base64;
+      img.style.display = "block";
+      document.getElementById("plotPlaceholder").style.display = "none";
+
+      document.getElementById("conclusionBox").textContent = d.conclusion_markdown;
+
+      const revBox = document.getElementById("reviewBox");
+      if (d.diagnostics.needs_review) {
+        revBox.style.display = "block";
+        revBox.innerHTML = "<strong>人工复核提示：</strong><br>" + d.diagnostics.review_reasons.join("<br>");
+      } else {
+        revBox.style.display = "none";
+      }
+
+      const probs = d.prediction.all_probs_zh;
+      const probEl = document.getElementById("probBars");
+      probEl.innerHTML = Object.entries(probs)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => `
+          <div class="prob-bar-row">
+            <span class="prob-name">${k}</span>
+            <div class="prob-track"><div class="prob-fill" style="width:${Math.max(1, v * 100).toFixed(1)}%"></div></div>
+            <span class="prob-pct">${(v * 100).toFixed(1)}%</span>
+          </div>
+        `).join("");
+
+      const pEl = document.getElementById("paramTable");
+      pEl.innerHTML = `<div style="margin-bottom:6px;color:#1d4ed8;font-weight:600;">${d.fit.formula}</div>` +
+        Object.entries(d.fit.params)
+          .map(([k, v]) => `<div>• <strong>${k}</strong>：${Number(v).toPrecision(5)}</div>`)
+          .join("");
+    }
+
+    // Drag & drop + file selection
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    dropZone.onclick = () => fileInput.click();
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add("dragover"); };
+    dropZone.ondragleave = () => dropZone.classList.remove("dragover");
+    dropZone.ondrop = (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+    };
+    fileInput.onchange = () => { if (fileInput.files.length > 0) handleFile(fileInput.files[0]); };
+
+    function handleFile(f) {
+      state.mode = "upload";
+      state.file = f;
+      document.getElementById("fileLabel").textContent = "已选择文件：" + f.name;
+      document.querySelectorAll(".sample-btn").forEach(b => b.classList.remove("active"));
+      runAnalysis();
+    }
+
+    document.getElementById("runBtn").onclick = runAnalysis;
+    document.getElementById("cleanToggle").onchange = runAnalysis;
+    document.getElementById("curveSelect").onchange = runAnalysis;
+
+    document.getElementById("downloadPngBtn").onclick = () => {
+      if (!state.lastData) return;
+      const a = document.createElement("a");
+      a.href = "data:image/png;base64," + state.lastData.plot_png_base64;
+      a.download = `${state.lastData.title || "expplot"}.png`;
+      a.click();
+    };
+    document.getElementById("downloadMdBtn").onclick = () => {
+      if (!state.lastData) return;
+      const blob = new Blob([state.lastData.conclusion_markdown], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.lastData.title || "expplot"}_结论草稿.md`;
+      a.click();
+    };
+
+    init();
+  </script>
+</body>
+</html>
