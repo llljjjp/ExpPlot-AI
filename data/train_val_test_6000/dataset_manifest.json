@@ -1,0 +1,69 @@
+{
+  "total_samples": 6000,
+  "seq_len": 128,
+  "num_channels": 4,
+  "channels": [
+    "Ch0: Robust Median/IQR + arcsinh normalized y",
+    "Ch1: First-order finite difference dy",
+    "Ch2: Second-order finite difference d2y",
+    "Ch3: 7-point rolling median residual"
+  ],
+  "classes": [
+    {
+      "idx": 0,
+      "key": "linear",
+      "name_zh": "线性关系"
+    },
+    {
+      "idx": 1,
+      "key": "exponential_decay",
+      "name_zh": "指数瞬态响应"
+    },
+    {
+      "idx": 2,
+      "key": "damped_oscillation",
+      "name_zh": "欠阻尼振荡"
+    },
+    {
+      "idx": 3,
+      "key": "periodic_sinusoid",
+      "name_zh": "周期正弦信号"
+    },
+    {
+      "idx": 4,
+      "key": "resonance_peak",
+      "name_zh": "谐振/单峰响应"
+    },
+    {
+      "idx": 5,
+      "key": "sigmoid_saturation",
+      "name_zh": "饱和/S型过渡"
+    }
+  ],
+  "splits": {
+    "train_4800": {
+      "file": "train_4800.npz",
+      "samples": 4800,
+      "per_class": 800,
+      "seed": 42,
+      "anomaly_point_ratio": 0.0284,
+      "size_mb": 10.59
+    },
+    "val_600": {
+      "file": "val_600.npz",
+      "samples": 600,
+      "per_class": 100,
+      "seed": 1024,
+      "anomaly_point_ratio": 0.0282,
+      "size_mb": 1.32
+    },
+    "test_600": {
+      "file": "test_600.npz",
+      "samples": 600,
+      "per_class": 100,
+      "seed": 2026,
+      "anomaly_point_ratio": 0.0277,
+      "size_mb": 1.32
+    }
+  }
+}
