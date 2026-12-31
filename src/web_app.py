@@ -36,7 +36,9 @@ def get_meta() -> JSONResponse:
     samples = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else []
     curve_options = [{"key": s.key, "name_zh": s.name_zh, "formula": s.formula_plain} for s in CURVE_SPECS]
     train_metrics_path = ROOT / "outputs" / "training_metrics.json"
-    bench_summary_path = ROOT / "outputs" / "benchmark_36_summary.json"
+    bench240_path = ROOT / "outputs" / "benchmark_240_summary.json"
+    bench36_path = ROOT / "outputs" / "benchmark_36_summary.json"
+    bench_summary_path = bench240_path if bench240_path.exists() else bench36_path
     model_info = {}
     if train_metrics_path.exists():
         tm = json.loads(train_metrics_path.read_text(encoding="utf-8"))
@@ -46,6 +48,9 @@ def get_meta() -> JSONResponse:
         model_info["test_anom_f1"] = tm.get("test_metrics", {}).get("anom_f1_opt")
     if bench_summary_path.exists():
         bs = json.loads(bench_summary_path.read_text(encoding="utf-8"))
+        model_info["bench_total"] = bs.get("total_cases", 36)
+        model_info["bench_acc"] = bs.get("curvenet_acc_all")
+        model_info["bench_anom_f1"] = bs.get("anomaly_f1")
         model_info["bench36_acc"] = bs.get("curvenet_acc_all")
         model_info["bench36_anom_f1"] = bs.get("anomaly_f1")
     return JSONResponse({"samples": samples, "curve_options": curve_options, "model_info": model_info})
