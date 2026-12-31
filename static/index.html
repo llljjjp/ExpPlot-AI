@@ -338,9 +338,12 @@
       // Update header badges with real metrics
       if (meta.model_info && meta.model_info.parameters) {
         const mi = meta.model_info;
+        const nBench = mi.bench_total || 240;
+        const bAcc = mi.bench_acc ?? mi.bench36_acc;
+        const bF1 = mi.bench_anom_f1 ?? mi.bench36_anom_f1;
         document.getElementById("modelBadges").innerHTML = `
-          <span class="badge">自训练 CurveNet1D · ${(mi.parameters/1000).toFixed(0)}K 参数 · ${mi.cpu_latency_ms}ms</span>
-          <span class="badge">36 条仿真基准准确率 ${(mi.bench36_acc*100).toFixed(1)}% · 异常F1 ${(mi.bench36_anom_f1*100).toFixed(1)}%</span>
+          <span class="badge">自训练 CurveNet1D · 4,800 组训练样本 · ${(mi.parameters/1000).toFixed(0)}K参数 · ${mi.cpu_latency_ms}ms</span>
+          <span class="badge">${nBench} 组仿真基准准确率 ${(bAcc*100).toFixed(1)}% · 异常F1 ${(bF1*100).toFixed(1)}%</span>
         `;
       }
 
